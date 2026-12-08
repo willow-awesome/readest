@@ -265,6 +265,14 @@ describe('applyRendererLayout', () => {
     expect(rendition.spread).toBe('auto');
     expect(renderer.attrs.has('max-column-count')).toBe(false);
   });
+
+  it('can switch a fixed-layout book back to single-page mode', () => {
+    const renderer = fakeRenderer({ spread: 'auto' });
+    const rendition = { layout: 'pre-paginated', spread: 'auto' };
+    applyRendererLayout(renderer, { ...layout, spreadMode: 'none' }, rendition);
+    expect(renderer.attrs.get('spread')).toBe('none');
+    expect(rendition.spread).toBe('none');
+  });
 });
 
 describe('one page while part way folded', () => {
