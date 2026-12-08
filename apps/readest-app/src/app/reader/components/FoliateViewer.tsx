@@ -1637,14 +1637,12 @@ const FoliateViewer: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewSettings?.vertical]);
 
-  // The max inline size depends on the window (a near-square window trims it
-  // on touch devices, and vertical writing measures the longer screen axis),
-  // so a resize re-resolves it; otherwise a maximized window keeps the ceiling
-  // the book opened with and leaves a band on each side (#7510). Only a changed
-  // value is written, since each write re-lays out the page, and a drag is
-  // resolved once it settles. Settings are read when it fires, not captured.
+  // The renderer layout depends on the window: reflowable books may need a
+  // different max inline size, while fixed-layout books must retain their
+  // selected spread mode as the viewport changes (for example, on tablet
+  // rotation). Debounce resize events so a drag or rotation is resolved once
+  // it settles. Settings are read when the event fires, not captured.
   useEffect(() => {
-    if (bookDoc.rendition?.layout === 'pre-paginated') return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const handleResize = () => {
       clearTimeout(timer);
