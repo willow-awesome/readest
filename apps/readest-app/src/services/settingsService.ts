@@ -54,6 +54,12 @@ export function getDefaultViewSettings(ctx: Context): ViewSettings {
     ...DEFAULT_VIEW_SETTINGS_CONFIG,
     spreadMode: ctx.isDesktopApp ? 'auto' : 'none',
     ...(ctx.isMobile ? DEFAULT_MOBILE_VIEW_SETTINGS : {}),
+    // Auto spread lets fixed-layout comics use two pages when the viewport is
+    // wide enough (for example, an Android tablet in landscape). The renderer
+    // still chooses a single page when the viewport is too narrow. Keep iOS
+    // and e-ink defaults unchanged.
+    spreadMode:
+      ctx.isDesktopApp || (ctx.isMobile && !ctx.isIOSApp && !ctx.isEink) ? 'auto' : 'none',
     ...(ctx.isEink ? DEFAULT_EINK_VIEW_SETTINGS : {}),
     ...(isCJKEnv() ? DEFAULT_CJK_VIEW_SETTINGS : {}),
     ...{ ...DEFAULT_TRANSLATOR_CONFIG, translateTargetLang: getTargetLang() },
