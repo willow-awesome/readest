@@ -11,18 +11,33 @@ import type { FileSystem } from '@/types/system';
 describe('view settings defaults', () => {
   it.each([
     { platform: 'desktop app', isDesktopApp: true, isMobile: false, spread: 'auto' },
-    { platform: 'mobile app', isDesktopApp: false, isMobile: true, spread: 'none' },
+    { platform: 'Android mobile app', isDesktopApp: false, isMobile: true, spread: 'auto' },
+    { platform: 'iOS mobile app', isDesktopApp: false, isMobile: true, isIOSApp: true, spread: 'none' },
     { platform: 'desktop browser', isDesktopApp: false, isMobile: false, spread: 'none' },
-    { platform: 'mobile browser', isDesktopApp: false, isMobile: true, spread: 'none' },
-  ])('defaults to $spread spread on $platform (#7283)', ({ isDesktopApp, isMobile, spread }) => {
+    { platform: 'mobile browser', isDesktopApp: false, isMobile: true, spread: 'auto' },
+  ])(
+    'defaults to $spread spread on $platform (#7283)',
+    ({ isDesktopApp, isMobile, isIOSApp, spread }) => {
+      const settings = getDefaultViewSettings({
+        fs: {} as FileSystem,
+        isDesktopApp,
+        isMobile,
+        isIOSApp,
+        isEink: false,
+        isAppDataSandbox: false,
+      });
+      expect(settings.spreadMode).toBe(spread);
+    },
+  );
+
+  it('keeps single-page defaults on e-ink mobile devices', () => {
     const settings = getDefaultViewSettings({
       fs: {} as FileSystem,
-      isDesktopApp,
-      isMobile,
-      isEink: false,
+      isMobile: true,
+      isEink: true,
       isAppDataSandbox: false,
     });
-    expect(settings.spreadMode).toBe(spread);
+    expect(settings.spreadMode).toBe('none');
   });
 
   it.each([
